@@ -1,0 +1,8 @@
+import { useContext } from 'react'
+import { EmployeeAuthContext } from './EmployeeAuthContext.js'
+
+export function useEmployeeAuth() {
+  const context = useContext(EmployeeAuthContext)
+  if (!context) throw new Error('useEmployeeAuth must be used within an EmployeeAuthProvider')
+  return context
+}
