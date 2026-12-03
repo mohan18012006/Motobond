@@ -33,7 +33,7 @@ function EmployeeAuthGuard() {
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <EmployeeAuthProvider>
         <CartProvider>
           <Routes>
