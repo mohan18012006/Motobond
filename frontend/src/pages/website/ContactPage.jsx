@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+  import { useEffect, useState } from 'react'
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import SectionHeading from '../../components/common/SectionHeading.jsx'
