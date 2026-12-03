@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+  import { useEffect, useState } from 'react'
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import SectionHeading from '../../components/common/SectionHeading.jsx'
-import { getApiErrorMessage, getProduct } from '../../services/api.js'
+import { getApiErrorMessage } from '../../services/api.js'
+import { getStoreProduct } from '../../services/storeCatalog.js'
 import { isStoreProduct } from '../../data/productCategories.js'
 
 const fieldClass = 'mt-2 w-full border border-[#CBD6E0] bg-white px-4 py-3 text-sm text-[#263445] outline-none transition focus:border-[#1261A0] focus:ring-2 focus:ring-[#1261A0]/15'
@@ -17,8 +18,8 @@ export default function ContactPage() {
   useEffect(() => {
     if (!productId) return undefined
     let active = true
-    getProduct(productId)
-      .then((product) => {
+    getStoreProduct(productId)
+      .then(({ product }) => {
         if (active) {
           if (isStoreProduct(product)) {
             setMessage(`I would like to know more about ${product.name}.`)

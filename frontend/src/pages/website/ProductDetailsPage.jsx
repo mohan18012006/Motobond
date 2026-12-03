@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
-import { getApiErrorMessage, getProduct } from '../../services/api.js'
+import { getApiErrorMessage } from '../../services/api.js'
+import { getStoreProduct } from '../../services/storeCatalog.js'
 import { automotivePhotos } from '../../data/automotivePhotos.js'
 import { getStoreCategory, isStoreProduct } from '../../data/productCategories.js'
 import { useCart } from '../../context/useCart.js'
@@ -12,6 +13,7 @@ export default function ProductDetailsPage() {
   const [product, setProduct] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [isDemo, setIsDemo] = useState(false)
   const [cartMessage, setCartMessage] = useState('')
   const [quantity, setQuantity] = useState(1)
 
@@ -19,13 +21,15 @@ export default function ProductDetailsPage() {
     let active = true
     const loadProduct = async () => {
       try {
-        const result = await getProduct(id)
+        const result = await getStoreProduct(id)
         if (active) {
-          if (isStoreProduct(result)) {
-            setProduct(result)
+          if (isStoreProduct(result.product)) {
+            setProduct(result.product)
+            setIsDemo(result.isDemo)
             setError('')
           } else {
             setProduct(null)
+            setIsDemo(false)
             setError('Product not found')
           }
         }
@@ -101,6 +105,7 @@ export default function ProductDetailsPage() {
           <div className="rounded-lg bg-white p-6 shadow-sm md:p-8">
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#1261A0]">{getStoreCategory(product.category)}</p>
             <h1 className="mt-3 text-3xl font-semibold leading-tight text-[#101C2C] md:text-4xl">{product.name}</h1>
+            {isDemo && <p role="status" className="mt-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">Sample product for preview. Stock and price are examples; orders require the live backend.</p>}
             <p className="mt-4 text-2xl font-extrabold text-[#003B70]">{price}</p>
             <p className={`mt-4 inline-flex rounded-full px-3 py-1 text-sm font-bold ${available ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
               {available ? `Available · ${product.stock} in stock` : 'Currently Not Available'}

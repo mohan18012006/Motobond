@@ -4,8 +4,10 @@ import { Link } from 'react-router-dom'
 import Button from '../../components/common/Button.jsx'
 import StoreProductCard from '../../components/website/StoreProductCard.jsx'
 import { automotivePhotos } from '../../data/automotivePhotos.js'
-import { isStoreProduct, productCategories } from '../../data/productCategories.js'
-import { getApiErrorMessage, getProducts } from '../../services/api.js'
+import { demoProducts } from '../../data/demoProducts.js'
+import { productCategories } from '../../data/productCategories.js'
+import { getApiErrorMessage } from '../../services/api.js'
+import { demoCatalogLoadingNotice, getStoreCatalog } from '../../services/storeCatalog.js'
 
 const categoryDetails = {
   Brakes: ['Dependable braking components for safer, confident drives.', automotivePhotos.brakes],
@@ -44,16 +46,18 @@ function ProductSection({ eyebrow, title, description, products }) {
 }
 
 export default function HomePage() {
-  const [products, setProducts] = useState([])
+  const [products, setProducts] = useState(demoProducts)
   const [error, setError] = useState('')
+  const [catalogNotice, setCatalogNotice] = useState(demoCatalogLoadingNotice)
 
   useEffect(() => {
     let active = true
     const loadProducts = async () => {
       try {
-        const result = await getProducts()
+        const catalog = await getStoreCatalog()
         if (active) {
-          setProducts(result.filter(isStoreProduct))
+          setProducts(catalog.products)
+          setCatalogNotice(catalog.notice)
           setError('')
         }
       } catch (requestError) {
@@ -136,6 +140,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {catalogNotice && <p role="status" className="mx-auto mt-8 max-w-[1440px] rounded-md bg-[#EAF3FA] px-5 py-3 text-sm text-[#003B70] lg:px-10">{catalogNotice}</p>}
       {error && <p role="alert" className="mx-auto mt-8 max-w-[1440px] px-5 text-sm text-red-700 lg:px-10">{error}</p>}
 
       <ProductSection

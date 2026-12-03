@@ -13,10 +13,11 @@ export default function WebsiteLayout() {
   return (
     <div className="min-h-screen bg-white">
       <WebsiteNavbar />
-      <main>
+      <main key={pathname} className="website-page-enter">
         <Outlet />
       </main>
       <WebsiteFooter />
     </div>
   )
 }
+// jfkgjguyguoygokhg
