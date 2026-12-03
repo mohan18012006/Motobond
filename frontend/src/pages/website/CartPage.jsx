@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getApiErrorMessage, getProducts, addOrder } from '../../services/api.js'
+import { getApiErrorMessage, addOrder } from '../../services/api.js'
+import { getStoreCatalog } from '../../services/storeCatalog.js'
 import { automotivePhotos } from '../../data/automotivePhotos.js'
 import { useCart } from '../../context/useCart.js'
 import { getStoreCategory } from '../../data/productCategories.js'
@@ -14,12 +15,18 @@ export default function CartPage() {
   const [customer, setCustomer] = useState({ customerName: '', phone: '', email: '', address: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [catalogIsDemo, setCatalogIsDemo] = useState(false)
+  const [catalogNotice, setCatalogNotice] = useState('')
 
   useEffect(() => {
     let active = true
-    getProducts()
-      .then((products) => {
-        if (active) refreshProducts(products)
+    getStoreCatalog()
+      .then(({ products, isDemo, notice }) => {
+        if (active) {
+          setCatalogIsDemo(isDemo)
+          setCatalogNotice(notice)
+          if (!isDemo) refreshProducts(products)
+        }
       })
       .catch((requestError) => {
         if (active) setError(`Could not refresh inventory: ${getApiErrorMessage(requestError)}`)
@@ -28,6 +35,8 @@ export default function CartPage() {
   }, [refreshProducts])
 
   const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+  const hasDemoItems = items.some((item) => item.product.isDemo)
+  const orderUnavailable = catalogIsDemo || hasDemoItems
 
   function changeQuantity(productId, quantity) {
     try {
@@ -43,6 +52,10 @@ export default function CartPage() {
     setError('')
     if (items.length === 0) {
       setError('Your cart is empty.')
+      return
+    }
+    if (catalogIsDemo || items.some((item) => item.product.isDemo)) {
+      setError('Sample products are for preview only. Connect the backend to place orders.')
       return
     }
 
@@ -65,8 +78,11 @@ export default function CartPage() {
       }
 
       if (!isRetry) {
-        const currentProducts = await getProducts()
-        const currentById = new Map(currentProducts.map((product) => [product._id, product]))
+        const catalog = await getStoreCatalog()
+        if (catalog.isDemo) {
+          throw new Error('Live inventory could not be verified. Connect the backend before placing an order.')
+        }
+        const currentById = new Map(catalog.products.map((product) => [product._id, product]))
         for (const item of items) {
           const currentProduct = currentById.get(item.product._id)
           if (!currentProduct) {
@@ -96,6 +112,8 @@ export default function CartPage() {
       <div className="mx-auto max-w-[1200px] px-5 lg:px-10">
         <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#1261A0]">Checkout</p>
         <h1 className="mt-2 text-3xl font-semibold text-[#101C2C] md:text-4xl">Your cart</h1>
+        {hasDemoItems && <p role="status" className="mt-5 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">Sample products are for preview only. Connect the backend to place orders.</p>}
+        {catalogNotice && !hasDemoItems && <p role="status" className="mt-5 rounded-md bg-[#EAF3FA] px-4 py-3 text-sm text-[#003B70]">{catalogNotice}</p>}
         {error && <p role="alert" className="mt-5 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
         {items.length === 0 ? (
@@ -165,8 +183,8 @@ export default function CartPage() {
               <label className="grid gap-1 text-sm font-semibold">Delivery address
                 <textarea required autoComplete="street-address" rows="3" value={customer.address} onChange={(event) => setCustomer({ ...customer, address: event.target.value })} className="rounded-md border border-[#DDE6EE] px-3 py-2" />
               </label>
-              <button disabled={loading || items.some((item) => item.quantity > item.product.stock)} className="min-h-12 rounded-md bg-[#003B70] px-5 font-bold text-white hover:bg-[#1261A0] disabled:cursor-not-allowed disabled:opacity-60">
-                {loading ? 'Placing order…' : 'Place order'}
+              <button disabled={loading || orderUnavailable || items.some((item) => item.quantity > item.product.stock)} className="min-h-12 rounded-md bg-[#003B70] px-5 font-bold text-white hover:bg-[#1261A0] disabled:cursor-not-allowed disabled:opacity-60">
+                {loading ? 'Placing order…' : orderUnavailable ? 'Backend required to place order' : 'Place order'}
               </button>
             </form>
           </div>

@@ -40,6 +40,7 @@ export default function StoreProductCard({ product }) {
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-bold uppercase tracking-wide text-[#1261A0]">{getStoreCategory(product.category)}</p>
+        {product.isDemo && <p className="mt-1 text-xs font-bold uppercase tracking-wide text-amber-700">Sample product</p>}
         <h3 className="mt-2 text-lg font-bold text-[#101C2C]">
           <Link to={`/products/${product._id}`} className="hover:text-[#1261A0]">{product.name}</Link>
         </h3>
